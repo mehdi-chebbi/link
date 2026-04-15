@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: oss-link-hub-config
+  namespace: link
+  labels:
+    app: oss-link-hub
+data:
+  NODE_ENV: "production"
+  UPLOAD_DIR: "/app/uploads"
+  # ⚠️ DATABASE_URL has your DB password — move this to a Kubernetes Secret for production!
+  # Replace with your actual Postgres connection string (host, user, pass, db)
+  DATABASE_URL: "postgresql://oss:YOUR_DB_PASSWORD@your-postgres-host:5432/oss_link_hub"
+  JWT_SECRET: "change-me-to-a-random-secret-string"

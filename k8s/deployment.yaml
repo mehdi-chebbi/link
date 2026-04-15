@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: oss-link-hub
+  namespace: link
+  labels:
+    app: oss-link-hub
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: oss-link-hub
+  template:
+    metadata:
+      labels:
+        app: oss-link-hub
+    spec:
+      containers:
+        - name: app
+          image: your-registry/oss-link-hub:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 3000
+          envFrom:
+            - configMapRef:
+                name: oss-link-hub-config
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          volumeMounts:
+            - name: uploads
+              mountPath: /app/uploads
+      volumes:
+        - name: uploads
+          persistentVolumeClaim:
+            claimName: uploads-pvc
