@@ -1,18 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { query } from "@/lib/db";
 
-let dbInitialized = false;
-async function ensureDb() {
-  if (!dbInitialized) {
-    const { initDb } = await import("@/lib/db");
-    await initDb();
-    dbInitialized = true;
-  }
-}
-
 // POST /api/click — track a link click
 export async function POST(request: NextRequest) {
-  await ensureDb();
 
   try {
     const { linkId } = await request.json();

@@ -6,6 +6,7 @@ import {
   Globe,
   ExternalLink,
 } from "lucide-react";
+import { QRCodeSVG } from "qrcode.react";
 
 interface Link {
   id: number;
@@ -60,6 +61,29 @@ function handleLinkClick(link: Link) {
   window.open(link.url, "_blank", "noopener,noreferrer");
 }
 
+function FloatingQR() {
+  const siteUrl = "https://links.oss-online.org/";
+
+  return (
+    <div
+      className="hidden sm:flex fixed top-1/2 -translate-y-1/2 z-50 items-center"
+      style={{ left: "calc(75% + 7rem)", top: "60%", transform: "translate(-50%, -50%)" }}
+    >
+      <div className="bg-white rounded-2xl shadow-lg p-5 flex flex-col items-center gap-2">
+        <QRCodeSVG
+          value={siteUrl}
+          size={200}
+          bgColor="#ffffff"
+          fgColor="#1e293b"
+          level="M"
+          includeMargin={false}
+        />
+        <span className="text-gray-500 text-xs font-medium">Scan to visit</span>
+      </div>
+    </div>
+  );
+}
+
 export default function HomePage() {
   const [groups, setGroups] = useState<Group[]>([]);
   const [loading, setLoading] = useState(true);
@@ -86,7 +110,8 @@ export default function HomePage() {
   }
 
   return (
-    <main className="min-h-screen bg-oss-blue flex flex-col items-center px-4 py-8 sm:py-12">
+    <main className="min-h-screen bg-oss-blue flex flex-col items-center px-4 py-8 sm:py-12 relative">
+      <FloatingQR />
       {/* Profile Section */}
       <div className="w-full max-w-md flex flex-col items-center mb-8">
         <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white p-2 shadow-lg mb-4">
@@ -117,7 +142,7 @@ export default function HomePage() {
         ) : (
           groups.map((group) => (
             <section key={group.id} className="flex flex-col gap-2">
-              <h2 className="text-white/80 text-sm font-semibold uppercase tracking-wider px-1">
+              <h2 className="text-white/80 text-sm font-semibold uppercase tracking-wider px-1 text-center">
                 {group.name}
               </h2>
               <div className="flex flex-col gap-2">
@@ -132,7 +157,7 @@ export default function HomePage() {
                     <div className="w-9 h-9 rounded-lg bg-oss-blue/10 flex items-center justify-center flex-shrink-0 group-hover:bg-oss-blue/20 transition-colors overflow-hidden">
                       <LinkIcon icon={link.icon} />
                     </div>
-                    <span className="flex-1 text-gray-800 font-medium text-sm sm:text-base truncate">
+                    <span className="flex-1 text-gray-800 font-medium text-sm sm:text-base text-center">
                       {link.title}
                     </span>
                     <ExternalLink

@@ -8,18 +8,8 @@ async function ensureAuth(request: NextRequest) {
   return verifyToken(token);
 }
 
-let dbInitialized = false;
-async function ensureDb() {
-  if (!dbInitialized) {
-    const { initDb } = await import("@/lib/db");
-    await initDb();
-    dbInitialized = true;
-  }
-}
-
 // GET /api/groups — list all groups with their links (public)
 export async function GET() {
-  await ensureDb();
 
   try {
     const result = await query(
@@ -57,8 +47,6 @@ export async function GET() {
 
 // POST /api/groups — create a new group (admin only)
 export async function POST(request: NextRequest) {
-  await ensureDb();
-
   const admin = await ensureAuth(request);
   if (!admin) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

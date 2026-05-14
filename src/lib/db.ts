@@ -1,15 +1,16 @@
 import pg from "pg";
 
+console.log("[DB] Creating pool with DATABASE_URL:", process.env.DATABASE_URL ? "(set)" : "(MISSING!)");
 const pool = new pg.Pool({
   connectionString: process.env.DATABASE_URL,
 });
 
-async function query(text: string, params?: unknown[]) {
-  return pool.query(text, params);
-}
+// Singleton promise — init runs exactly once, no matter how many routes call it
+let initPromise: Promise<void> | null = null;
 
-export async function initDb() {
-  await query(`
+async function initDb() {
+  console.log("[DB] Starting initDb...");
+  await pool.query(`
     CREATE TABLE IF NOT EXISTS admin (
       id SERIAL PRIMARY KEY,
       username VARCHAR(255) NOT NULL UNIQUE,
@@ -18,7 +19,7 @@ export async function initDb() {
     )
   `);
 
-  await query(`
+  await pool.query(`
     CREATE TABLE IF NOT EXISTS "groups" (
       id SERIAL PRIMARY KEY,
       name VARCHAR(255) NOT NULL,
@@ -27,7 +28,7 @@ export async function initDb() {
     )
   `);
 
-  await query(`
+  await pool.query(`
     CREATE TABLE IF NOT EXISTS links (
       id SERIAL PRIMARY KEY,
       title VARCHAR(255) NOT NULL,
@@ -40,10 +41,11 @@ export async function initDb() {
     )
   `);
 
+  console.log("[DB] Tables created, seeding admin...");
   // Seed admin if not present
-  const admin = await query(`SELECT id FROM admin WHERE username = 'admin'`);
+  const admin = await pool.query(`SELECT id FROM admin WHERE username = 'admin'`);
   if (admin.rows.length === 0) {
-    await query(
+    await pool.query(
       `INSERT INTO admin (username, password_hash) VALUES ($1, $2)`,
       [
         "admin",
@@ -54,6 +56,20 @@ export async function initDb() {
   }
 
   console.log("Database initialized");
+}
+
+function ensureDb() {
+  if (!initPromise) {
+    initPromise = initDb();
+  }
+  return initPromise;
+}
+
+// Every query automatically waits for DB init — routes never need to call ensureDb
+async function query(text: string, params?: unknown[]) {
+  await ensureDb();
+  console.log("[DB] query:", text.substring(0, 60).replace(/\n/g, " "));
+  return pool.query(text, params);
 }
 
 export { query, pool };

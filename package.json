@@ -9,13 +9,14 @@
     "lint": "next lint"
   },
   "dependencies": {
-    "next": "^15.3.3",
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0",
-    "pg": "^8.16.2",
     "bcryptjs": "^3.0.2",
     "jose": "^6.0.11",
-    "lucide-react": "^0.513.0"
+    "lucide-react": "^0.513.0",
+    "next": "^15.3.3",
+    "pg": "^8.16.2",
+    "qrcode.react": "^4.2.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
   },
   "devDependencies": {
     "@types/node": "^22.15.29",
